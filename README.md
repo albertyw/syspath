@@ -54,6 +54,19 @@ from syspath import git_root
 Each of the shortcut modules also provide a `path` variable that can be
 used to get the path added.
 
+To add a custom directory, pass a string or a `pathlib.Path` to
+`append_path`. For example, to import modules from a sibling directory
+called `py_tools`:
+
+```python
+import syspath
+tools = syspath.append_path(syspath.get_parent_path() / 'py_tools')
+```
+
+Relative paths are resolved from the current working directory.
+`append_path` returns the resolved `Path` even when an equivalent entry
+is already in `sys.path`. Existing entries keep their order.
+
 Development
 -----------
 

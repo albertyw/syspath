@@ -5,7 +5,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from .. import syspath
+from .. import append_path, syspath
 
 
 class TestSysPath(unittest.TestCase):
@@ -22,6 +22,23 @@ class TestSysPath(unittest.TestCase):
     def test_append_path_deduplicates(self) -> None:
         syspath._append_path(Path(sys.path[0]))
         self.assertEqual(len(sys.path), len(self.orig_sys_path))
+
+    def test_append_custom_path(self) -> None:
+        path = syspath.get_parent_path() / 'py_tools'
+        self.assertEqual(append_path(path), path)
+        self.assertEqual(sys.path, self.orig_sys_path + [str(path)])
+
+    def test_append_relative_path_once(self) -> None:
+        path = Path('py_tools').resolve()
+        self.assertEqual(append_path('py_tools'), path)
+        self.assertEqual(append_path(path), path)
+        self.assertEqual(sys.path, self.orig_sys_path + [str(path)])
+
+    def test_existing_relative_path(self) -> None:
+        sys.path.append('py_tools')
+        path = Path('py_tools').resolve()
+        self.assertEqual(append_path(path), path)
+        self.assertEqual(sys.path, self.orig_sys_path + ['py_tools'])
 
     def test_caller_path(self) -> None:
         path = syspath._caller_path(1)

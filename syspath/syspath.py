@@ -1,6 +1,7 @@
 import inspect
 from pathlib import Path
 import sys
+from typing import Union
 
 
 def _append_path(new_path: Path) -> None:
@@ -10,6 +11,16 @@ def _append_path(new_path: Path) -> None:
         if new_path == path:
             return
     sys.path.append(str(new_path))
+
+
+def append_path(new_path: Union[str, Path]) -> Path:
+    """
+    Resolve a path and append it to sys.path unless already present.
+    Return the resolved path in either case.
+    """
+    path = Path(new_path).resolve()
+    _append_path(path)
+    return path
 
 
 def _caller_path(index: int) -> Path:
