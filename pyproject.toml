@@ -34,7 +34,7 @@ test = [
     "ruff==0.15.20",          # Python linting
 
     # Type checking
-    "mypy==2.1.0",            # Static typing
+    "mypy==2.5.0",            # Static typing
 ]
 
 [project.urls]
