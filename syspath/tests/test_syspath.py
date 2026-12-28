@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from .. import syspath
 
@@ -16,11 +16,23 @@ class TestSysPath(unittest.TestCase):
         sys.path = self.orig_sys_path
 
     def test_append_path(self) -> None:
-        syspath._append_path(Path('asdf'))
-        self.assertEqual(sys.path[-1], 'asdf')
+        path = syspath.append_path(Path('asdf'))
+        self.assertEqual(path, Path.cwd() / 'asdf')
+        self.assertEqual(sys.path[-1], str(path))
 
     def test_append_path_deduplicates(self) -> None:
-        syspath._append_path(Path(sys.path[0]))
+        path = syspath.append_path(Path(sys.path[0]))
+        self.assertEqual(path, Path(sys.path[0]).resolve())
+        self.assertEqual(len(sys.path), len(self.orig_sys_path))
+
+    def test_append_path_str(self) -> None:
+        path = syspath.append_path('asdf')
+        self.assertEqual(path, Path.cwd() / 'asdf')
+        self.assertEqual(sys.path[-1], str(path))
+
+    def test_append_path_str_deduplicates(self) -> None:
+        path = syspath.append_path(sys.path[0])
+        self.assertEqual(path, Path(sys.path[0]).resolve())
         self.assertEqual(len(sys.path), len(self.orig_sys_path))
 
     def test_caller_path(self) -> None:
@@ -31,6 +43,12 @@ class TestSysPath(unittest.TestCase):
     def test_caller_path_error(self) -> None:
         with self.assertRaises(RuntimeError):
             syspath._caller_path(100)
+
+    @patch('syspath.syspath.inspect.getmodule')
+    def test_caller_path_no_file(self, mock_getmodule: MagicMock) -> None:
+        mock_getmodule.return_value.__file__ = None
+        with self.assertRaises(RuntimeError):
+            syspath._caller_path(1)
 
     def test_append_current_path(self) -> None:
         appended_path = syspath.append_current_path()

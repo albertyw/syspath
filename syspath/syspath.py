@@ -1,15 +1,17 @@
 import inspect
 from pathlib import Path
 import sys
+from typing import Union
 
 
-def _append_path(new_path: Path) -> None:
-    """ Given a Path, append it to sys.path """
+def append_path(new_path: Union[str, Path]) -> Path:
+    """ Resolve a path, append it to sys.path if missing, and return it """
+    path = Path(new_path).resolve()
     for path_str in sys.path:
-        path = Path(path_str).resolve()
-        if new_path == path:
-            return
-    sys.path.append(str(new_path))
+        if path == Path(path_str).resolve():
+            return path
+    sys.path.append(str(path))
+    return path
 
 
 def _caller_path(index: int) -> Path:
@@ -50,7 +52,7 @@ def append_current_path(index: int = 3) -> Path:
     If the caller is a CLI through stdin, the current working directory is used
     """
     path = get_current_path(index=index)
-    _append_path(Path(path))
+    append_path(Path(path))
     return path
 
 
@@ -75,7 +77,7 @@ def append_git_root(index: int = 4) -> Path:
     Raises a RuntimeError if a git repository cannot be found
     """
     path = get_git_root(index=index)
-    _append_path(Path(path))
+    append_path(Path(path))
     return path
 
 
@@ -100,5 +102,5 @@ def append_parent_path(index: int = 3) -> Path:
     directory is used
     """
     path = get_parent_path(index=index)
-    _append_path(Path(path))
+    append_path(Path(path))
     return path

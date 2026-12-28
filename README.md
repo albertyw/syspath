@@ -54,6 +54,13 @@ from syspath import git_root
 Each of the shortcut modules also provide a `path` variable that can be
 used to get the path added.
 
+To append any other directory, given as a string or `Path`, to `sys.path`:
+
+```python
+import syspath
+syspath.append_path(syspath.get_parent_path() / 'py_tools')
+```
+
 Development
 -----------
 
