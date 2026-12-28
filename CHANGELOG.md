@@ -1,6 +1,15 @@
 Changelog
 =========
 
+v3.1.0 (2026-12-27)
+-------------------
+
+- Add `append_path` to append a custom directory to `sys.path`
+- Officially support python 3.15
+- Add source, docs, changelog, and issue tracker links to PyPI
+- Update dependencies
+
+
 v3.0.9 (2026-07-06)
 -------------------
 
